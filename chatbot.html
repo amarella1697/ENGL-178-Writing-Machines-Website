@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ask the Archive · The Writing Machines Project</title>
+<style>
+  :root {
+    --paper: #E6E7E8;
+    --paper-raised: #F1F2F2;
+    --ink: #1A1A2E;
+    --ink-soft: #4A4A63;
+    --stamp: #C6488C;
+    --stamp-soft: #DFA0C2;
+    --sage: #00A896;
+    --sage-soft: #8CD4CB;
+    --rule: #B7B8BA;
+    --rule-light: #D3D4D5;
+    --mono: 'Courier New', Courier, monospace;
+    --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,0,0,0.015) 40px);
+    color: var(--ink);
+    font-family: var(--serif);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER (same as the archive page) ── */
+  header {
+    padding: 48px 24px 32px;
+    text-align: center;
+    border-bottom: 1px solid var(--rule);
+  }
+  header h1 {
+    font-size: clamp(36px, 6vw, 64px);
+    margin: 0 0 8px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0 auto 16px;
+    max-width: 600px;
+  }
+  /* Page buttons sit in the header, where the archive page has its description. */
+  .page-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 4px;
+  }
+
+  button, a.button {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--paper-raised);
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    padding: 10px 14px 9px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.15s, color 0.15s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-icon { width: 1em; height: 1em; flex-shrink: 0; display: block; transform: translateY(-0.5px); }
+  .page-nav a.button, .form-row button { min-height: 36px; }
+  button:hover, a.button:hover { background: var(--ink); color: var(--paper); }
+  button:focus-visible, a.button:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--stamp); outline-offset: 2px;
+  }
+  a.button[aria-current="page"] { background: var(--ink); color: var(--paper); cursor: default; }
+  button.primary { background: var(--stamp); border-color: var(--stamp); color: var(--paper); }
+  button.primary:hover { background: #9c356a; border-color: #9c356a; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* ── DEMO NOTICE ── */
+  .notice {
+    max-width: 1200px;
+    margin: 18px auto 0;
+    padding: 0 24px;
+  }
+  .notice p {
+    margin: 0;
+    border: 1px dashed var(--stamp);
+    background: rgba(198,72,140,0.06);
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  /* ── ABOUT ── */
+  .about {
+    max-width: 1200px;
+    margin: 18px auto 0;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .about section {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 16px 18px;
+    box-shadow: 2px 3px 0 rgba(26,26,46,0.05);
+  }
+  .about h2, .panel-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0 0 8px;
+    font-weight: normal;
+  }
+  .about p, .about li {
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0 0 6px;
+  }
+  .about ul { margin: 0; padding-left: 18px; }
+  .about strong { color: var(--ink); }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 1200px;
+    margin: 24px auto 60px;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* ── CONVERSATION ── */
+  .thread { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
+  .empty {
+    border: 1px dashed var(--rule);
+    padding: 26px 22px;
+    text-align: center;
+    color: var(--ink-soft);
+    font-style: italic;
+    font-size: 15px;
+  }
+  .msg-q {
+    align-self: flex-end;
+    max-width: 85%;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 16px;
+    border-radius: 2px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .msg-q .who { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; display: block; margin-bottom: 4px; }
+  .msg-a {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 18px 20px 14px;
+    box-shadow: 2px 3px 0 rgba(26,26,46,0.05);
+    position: relative;
+    cursor: pointer;
+  }
+  .msg-a.active { border-color: var(--ink); box-shadow: 3px 4px 0 rgba(26,26,46,0.12); }
+  .msg-a .stamp-corner {
+    position: absolute; top: -1px; right: -1px;
+    background: var(--stamp); color: var(--paper);
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 9px; border-radius: 0 2px 0 6px;
+  }
+  .msg-a .stamp-corner.warn { background: var(--ink-soft); }
+  .answer-body {
+    font-size: 16px;
+    line-height: 1.6;
+    white-space: pre-line;
+    margin: 6px 0 12px;
+  }
+  .answer-body strong { font-weight: bold; }
+  .cite {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--stamp);
+    background: rgba(198,72,140,0.08);
+    border: 1px solid var(--stamp-soft);
+    border-radius: 2px;
+    padding: 0 5px;
+    margin: 0 1px;
+    cursor: pointer;
+    letter-spacing: 0;
+    text-transform: none;
+    display: inline;
+  }
+  .cite:hover { background: var(--stamp); color: var(--paper); }
+  .cite.bad { color: var(--ink-soft); border-style: dashed; border-color: var(--ink-soft); background: transparent; text-decoration: line-through; }
+  .answer-meta {
+    border-top: 1px dotted var(--rule);
+    padding-top: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .answer-meta .flag { color: var(--stamp); }
+  .thinking { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); padding: 8px 2px; }
+  .thinking::after { content: '…'; animation: dots 1.2s steps(3) infinite; }
+  @keyframes dots { 0% { content: '.'; } 33% { content: '..'; } 66% { content: '...'; } }
+
+  /* ── ASK FORM ── */
+  form.ask {
+    background: var(--paper-raised);
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    padding: 14px;
+  }
+  form.ask label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); display: block; margin-bottom: 6px; }
+  textarea {
+    width: 100%;
+    min-height: 74px;
+    resize: vertical;
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.5;
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  textarea:focus { outline: none; border-color: var(--stamp); }
+  .form-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  select {
+    flex: 1 1 200px;
+    height: 36px;
+    padding: 0 34px 0 12px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.2;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    background-color: var(--paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%231A1A2E' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    appearance: none;
+    -webkit-appearance: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .examples { margin-top: 14px; }
+  .examples-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .examples-list button {
+    display: inline-block;
+    line-height: 1.35;
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: var(--serif);
+    font-size: 13px;
+    font-style: italic;
+    padding: 6px 10px;
+    border-color: var(--rule);
+    text-align: left;
+  }
+  .examples-list button:hover { border-color: var(--ink); }
+
+  /* ── SOURCES PANEL ── */
+  aside { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 2px 4px 4px 2px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .panel-sub { font-family: var(--sans); font-size: 13px; color: var(--ink-soft); margin: 0 0 14px; line-height: 1.5; }
+  .cards { display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 18px 18px 12px;
+    position: relative;
+    box-shadow: 2px 3px 0 rgba(26,26,46,0.05);
+    transition: outline-color 0.2s;
+  }
+  .card.not-cited { opacity: 0.72; }
+  .card.flash { outline: 3px solid var(--stamp); outline-offset: 4px; }
+  .card .stamp-corner {
+    position: absolute; top: -1px; right: -1px;
+    background: var(--stamp); color: var(--paper);
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 9px; border-radius: 0 2px 0 6px;
+    max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .card-meta {
+    display: flex; gap: 4px 12px; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 12px; line-height: 1.4;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+    padding-right: 90px;
+  }
+  .card-meta .id { color: var(--ink); font-weight: bold; }
+  .card-meta .entrant { color: var(--stamp); font-weight: bold; }
+  .card-fragment { font-size: 16px; line-height: 1.55; margin: 0 0 10px; white-space: pre-line; }
+  .card-fragment.is-quote { padding-left: 14px; border-left: 2px solid var(--rule); font-style: italic; }
+  .card-annotation { font-family: var(--sans); font-size: 14px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 10px; white-space: pre-line; }
+  .card-annotation::before { content: 'Annotation — '; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .card-foot {
+    border-top: 1px dotted var(--rule);
+    padding-top: 8px;
+    font-family: var(--mono); font-size: 11px; color: var(--ink-soft);
+    display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .card-foot a { color: var(--sage); }
+  .score-bar { display: inline-block; width: 60px; height: 6px; background: var(--rule-light); vertical-align: middle; margin-left: 6px; }
+  .score-bar span { display: block; height: 100%; background: var(--sage); }
+
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: 20px 24px 40px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+
+  @media (max-width: 860px) {
+    .about { grid-template-columns: 1fr; }
+    main { grid-template-columns: 1fr; }
+    aside { position: static; max-height: none; overflow: visible; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Ask the Archive</h1>
+  <p class="subtitle">A chatbot built on the Writing Machines archive</p>
+  <nav class="page-nav" aria-label="Project pages">
+    <a class="button" href="index.html"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7 4L3 8l4 4"/></svg>Back to Archive</a>
+    <a class="button" href="constellations.html"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.7 5.3L15 8l-5.3 1.7L8 15l-1.7-5.3L1 8l5.3-1.7z"/></svg>View Constellations</a>
+  </nav>
+</header>
+
+<div class="notice" id="demoNotice" hidden>
+  <p><strong>Preview mode.</strong> The chatbot server is not connected, so this page replays answers the system actually gave during our recorded benchmark run on Nov 20 (model: llama3.2:3b). Pick one of the example questions below to see how it works.</p>
+</div>
+
+<div class="about">
+  <section>
+    <h2>What this is</h2>
+    <p>A retrieval-augmented generation (RAG) system built on the class archive of <strong id="fragCount">161</strong> fragments. For each question it finds the five most relevant fragments, hands only those to a small open model, and asks it to answer from them with citations like <span class="cite" style="cursor:default">#55</span>.</p>
+  </section>
+  <section>
+    <h2>How to use it</h2>
+    <ul>
+      <li>Ask about a reading, a theme, or what a classmate wrote.</li>
+      <li>To ask about one person's entries, pick them under <strong>Contributor</strong>.</li>
+      <li>Click a citation to see the fragment it points to under "Fragments the model read".</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Read it critically</h2>
+    <p>A citation shows <em>where</em> the model looked, not that the sentence is true to it. Check the fragment yourself. Answers with no citations aren't backed by the archive. The model knows nothing outside it, and it can be wrong.</p>
+  </section>
+</div>
+
+<main>
+  <div>
+    <div class="thread" id="thread" aria-live="polite">
+      <div class="empty" id="empty">Ask a question below, or start with one of the examples.</div>
+    </div>
+
+    <form class="ask" id="askForm">
+      <label for="question">Your question</label>
+      <textarea id="question" placeholder="e.g. What do contributors say about AI's environmental costs?" required></textarea>
+      <div class="form-row">
+        <select id="entrant" aria-label="Contributor">
+          <option value="">Contributor: whole archive</option>
+        </select>
+        <button type="submit" class="primary" id="askBtn">Ask</button>
+      </div>
+      <div class="examples">
+        <p class="panel-label">Try an example</p>
+        <div class="examples-list" id="examples"></div>
+      </div>
+    </form>
+  </div>
+
+  <aside aria-label="Fragments the model read">
+    <div class="panel-head">
+      <p class="panel-label">Fragments the model read</p>
+      <span class="panel-label" id="panelCount"></span>
+    </div>
+    <p class="panel-sub" id="panelSub">After you ask, the five fragments the system retrieved appear here, closest match first. Cited ones are marked.</p>
+    <div class="cards" id="cards"></div>
+  </aside>
+</main>
+
+<footer>
+  Pipeline and dataset: Arvind Marella, Yug Marwaha, Reyansh Sawant · Fragments and annotations: ENGL 178, Fall 2026 · Instructor: Prof. Ainehi Edoro<br>
+  Models: llama3.2:3b (answers) and nomic-embed-text (search), run with Ollama · Code: <a href="https://github.com/yugmarwaha/writing-machines-rag" style="color:var(--sage)">github.com/yugmarwaha/writing-machines-rag</a>
+</footer>
+
+<script>
+/* ── Configuration ──
+   API_URL: where the chatbot server runs. Leave empty to show the recorded demo.
+   Can also be set with ?api=https://... in the page address.
+   Expected server contract:
+     POST {API_URL}/ask   body: {"question": "...", "entrant": "Name" or null}
+     → {"answer": "...", "model": "llama3.2:3b",
+        "fragments": [{"id", "entrant", "category", "fragment", "annotation",
+                       "source", "source_url", "is_quote", "score"}, ...]}
+*/
+const API_URL = (new URLSearchParams(location.search).get('api') || window.ASK_API_URL || '').replace(/\/$/, '');
+const DEMO = {"examples": [{"question": "What concerns do contributors raise about AI's energy, water, and environmental costs?", "answer": "Contributors raise several concerns about AI's energy, water, and environmental costs. \n\nGeonho Roh (#99) highlights the \"heavy environmental footprint\" of AI, including the consumption of immense electricity, depletion of local water supplies for cooling, and generation of hazardous e-waste. This \"gilded illusion\" of a clean, frictionless digital intelligence is shattered, revealing the urgent need to address the energy problems associated with AI.\n\nAnushka (#118) emphasizes the scale of the problem, noting that AI computing could use more energy than all of India, the world's third-largest electricity consumer. She also questions the distribution of this energy, suggesting that it could be used to light up homes in villages, classes in schools, and make electricity cheaper for countries that cannot afford it.\n\nYug Marwaha (#112) raises concerns about the ROI (return on investment) of AI, suggesting that companies may be spending too much money on tokens and not enough time on creative problem-solving. He believes that the loss of creativity, particularly in the design process, is a significant concern. By relying on AI to generate images, companies may be limiting their ability to explore new ideas and innovate.\n\nZander (#81) notes that the rapid development of AI technology is driven by a competitive race between countries, which can lead to concerns about AI safety. He also highlights the economic and geopolitical implications of this competition, suggesting that companies may prioritize winning over sustainability.\n\nFinally, Zander (#159) critiques the environmental hypocrisy of companies like Microsoft, which publicly presents itself as environmentally friendly but fails to comply with global innovation standards in other countries. This highlights the need for greater transparency and accountability in the development and deployment of AI technologies.\n\nOverall, contributors raise concerns about the environmental costs of AI, including energy consumption, water depletion, and e-waste generation. They also highlight the need for greater transparency, accountability, and consideration for the distribution of these costs.", "refused": false, "fragments": [{"id": 99, "entrant": "Geonho Roh", "category": "Gilded Age", "fragment": "Behind the seamless innovation of AI lies a heavy environmental footprint—consuming immense electricity, depleting local water supplies for cooling, and leaving behind hazardous e-waste. This reality shatters the gilded illusion of a clean, frictionless digital intelligence.", "annotation": "Removing AI's polished surface uncovers the heavy resource drain and waste accumulation underneath, raising urgent questions about the energy problems we must solve in the AI era.", "source": "Why ai uses so much energy and what we can do about it by Kandemir", "source_url": "https://iee.psu.edu/news/blog/why-ai-uses-so-much-energy-and-what-we-can-do-about-it", "is_quote": true, "score": 0.7549}, {"id": 118, "entrant": "Anushka", "category": "Digital Stop Sign", "fragment": "By 2030, at the current pace of growth, data centres are projected to use 8% of the country’s power …. AI computing globally could use more energy than all of India, the world’s third-largest electricity consumer.", "annotation": "Is nobody pausing to wonder how much that energy and electricity means to people who don't have access to electricity? This could be used to light up homes in villages, classes in school, make electricity cheaper for countries and places that don't have the money to pay for electricity. A country’s worth of electricity for creating something that’s supposed to help humans and make human life easier is insanity.", "source": "Karen Hao’s Empire of AI, Plundered Earth", "source_url": null, "is_quote": true, "score": 0.6883}, {"id": 112, "entrant": "Yug Marwaha", "category": "Country of Geniuses", "fragment": "This pushes us to scale models cautiously with ROI (return on investment) in mind.", "annotation": "This quote has a very deep meaning. We need to think about this because I see engineers in AI companies are spending a lot of money on tokens. Using AI to create prototypes, features and bug fixes. These tokens are really expensive and companies have to spend millions of dollars on them, but the question is whether all of this is worth spending because at the end of the day if a company is spending 200 million dollars on AI then they at least expect 250 million dollars more in return. One of the other concerns regarding this is the loss of creativity for example, earlier when I had to create an image I would spend time thinking about the image and then draw a rough sketch on the page, ask other about ideas and keep on iterating over it, but now all i have to do is write a prompt and ai creates an image. This is where the creativity is lost - no matter how descriptive the prompt is - LLMs will generate a particular kind of design which then stays in the user mind and they try to iterate around those ideas which then results in loss of creativity. This makes me question what is counted as the benefit of using AI - is it that the engineers were able to come up with the prototype quickly. But this resulted in narrowing down the ideas they could explore without using LLMs. I believe that instead of using AI to do the work fast we should rather focus on doing it even more slowly or at least take the same amount of time it would take the task to complete without AI, but with the highest quality possible as we now have someone who can give us feedback constantly without getting tired.", "source": "Lyu et al, Extremely Long User History Modeling at Instagram, p. 1", "source_url": null, "is_quote": true, "score": 0.6844}, {"id": 81, "entrant": "Zander", "category": "Engineering Context", "fragment": "...in a race between the US and China to develop the technology, \"whoever wins AI, wins”", "annotation": "Anthropic’s chief executive says that they should slow down amid concerns of AI safety as a result of the technology growing too fast - yet that concern is often ignored amid the relentless competition between countries to develop the technology the fastest as it is not only popular - but profitable for the winning company / country. Engineering Context as a constellation comes from the perspective of an economic / geopolitical sense.", "source": "\"AI giant Anthropic woos potential investors ahead of stock market debut\" by Osmond Chia & Tom Espiner (2026)", "source_url": "https://www.bbc.com/news/articles/cqzjx448vxkgo", "is_quote": true, "score": 0.6801}, {"id": 159, "entrant": "Zander", "category": "Digital Stop Sign", "fragment": "\"it is deeply striking that a company with as much reputation as Microsoft publicly presents an environmentally friendly discourse, but in reality, does not comply with global innovation standards in a third world country like Chile,” Vallejos later wrote in an article.", "annotation": "In the strive for innovation and winning among competitors in the AI race, companies will put on a front that extends only as far as the audience they care about (i.e., the US). Other people, like those in the population of Chile in this case, are left to suffer by their hands with most people in the US none the wiser due to this front.", "source": "Empire of AI, Chapter 12: Plundered Earth by Karen Hao (2025)", "source_url": null, "is_quote": true, "score": 0.6781}]}, {"question": "What do annotators say about Borges' story 'The Library of Babel'?", "answer": "Based on the provided fragments, annotators offer diverse perspectives on Borges' story \"The Library of Babel\". Here are some common themes and insights:\n\n1. **Probability and creativity**: Contributors like Reyansh Sawant (#68) and Yug Marwaha (#70) highlight the connection between probability and the creation of new meanings. They suggest that the Library of Babel, with its infinite combinations of letters and symbols, can lead to the discovery of new truths and meanings. This idea is echoed in the context of modern AI, where algorithms can generate new insights and meanings from vast amounts of data.\n\n2. **The nature of books and meaning**: Dr. Edoro (#64) and Colin Powers (#67) point out that the Library of Babel challenges traditional notions of books and meaning. They argue that the library's focus on orthography (collections of letters) rather than semantically legible units like sentences and chapters highlights the tension between mathematical precision and meaningful content. This theme is relevant to the development of Large Language Models (LLMs), which process vast amounts of data to generate text, but may struggle to capture the nuances of human language and meaning.\n\n3. **The absurdity of infinite possibilities**: Contributors like Dr. Edoro (#64) and Colin Powers (#67) also highlight the surreal nature of the Library of Babel, where an infinite number of books exist in a finite space. This absurdity can lead to a diminished sense of creativity and originality, as authors are seen as sampling from a pre-existing, infinite pool of possibilities. This theme is relevant to the context of LLMs, where the vast amount of data available can lead to concerns about the authenticity and originality of generated content.\n\n4. **The limitations of human knowledge**: Contributors like Yug Marwaha (#70) and Zhiyuan (#137) emphasize the limitations of human knowledge and understanding in the face of vast amounts of information. They suggest that LLMs, like the Library of Babel, can provide access to a vast amount of knowledge, but that this knowledge must be critically evaluated to ensure its accuracy and relevance.\n\nOverall, annotators offer a nuanced and multifaceted understanding of Borges' story \"The Library of Babel\", highlighting its connections to modern AI, the nature of books and meaning, the absurdity of infinite possibilities, and the limitations of human knowledge.", "refused": false, "fragments": [{"id": 68, "entrant": "Reyansh Sawant", "category": "Following Rules", "fragment": "“One blasphemous sect proposed that the searches be discontinued and that all men shuffle letters and symbols until those canonical books, through some improbable stroke of chance, had been constructed.”", "annotation": "The passage demonstrates how probability can lead from discovery of known truths to creation of something new. Borges' Library of Babel has a lot in common with modern AI as far as it creates meanings by combining words and symbols in various ways. According to this concept, meanings do not have to be created on purpose but can come out of the patterns.", "source": "“The Library of Babel” by Jorge Luis Borges (1941)", "source_url": null, "is_quote": true, "score": 0.7699}, {"id": 64, "entrant": "Dr. Edoro", "category": "Baffling Complexities", "fragment": "\"There are twenty-five orthographic symbols: That discovery enabled mankind, three hundred years ago, to formulate a general theory of the Library and thereby satisfactorily solve the riddle that no conjecture had been able to divine the formless and chaotic nature of virtually all books.\"", "annotation": "Borges' Library is a world where we think of books in terms of orthography, which essentially means books as collections of letters. Imagine someone saying, \"how may letters and puntuations are held in the whole of memorial library?\" That would be an absurd question becuase books are not so much about letters but about more meaningful, semantically legible units like sentences, chapters, etc. I supposed I am interested in how Borge's library demonstrates math could be used to create nonsense. In spite of the fact that the library is combinatorially precise, it is a collection of nonsence. In that sense, Borges might help us understand how and why LLMs as mathematical-computational worlds work differently.", "source": "Jorge Luis Borges, \"The Library of Babel.\" (1941)", "source_url": "https://sites.evergreen.edu/politicalshakespeares/wp-content/uploads/sites/226/2015/12/Borges-The-Library-of-Babel.pdf", "is_quote": true, "score": 0.7655}, {"id": 67, "entrant": "Colin Powers", "category": "Being Fooled", "fragment": "There are five shelves for each of the hexagon’s walls; each shelf contains thirty-five books of uniform format; each book is of four hundred and ten pages; each page, of forty lines, each line, of some eighty letters.", "annotation": "It is surreal to think about all of the books that ever existed to be a finite space. Many times, authors are given credit for their creativity in coming up with their ideas which are placed on the pages in their books. Borges makes it seem like they are just sampling from this finite space, and diminishes the creativity that goes behind their work. In this way of thinking about it, it means that anything that has ever happened or will happen exists somewhere in this library.", "source": "\"The Library of Babel\" by Jorge Luis Borges (1941)", "source_url": "https://sites.evergreen.edu/politicalshakespeares/wp-content/uploads/sites/226/2015/12/Borges-The-Library-of-Babel.pdf", "is_quote": true, "score": 0.7199}, {"id": 70, "entrant": "Yug Marwaha", "category": "Engineering Context", "fragment": "There was no problem, no world problem, whose eloquent solution didn’t exist", "annotation": "I connect this with LLMs where we have been given access to large amounts of information. But having access to information doesn’t mean we can use the information as it might be both true and false as we are not sure what is right or wrong. We can somewhat relate both the library of Babel and LLMs in some way, that is we have a large amount of information but if we don’t know that the information is true then we can’t use it even if it has a solution to all the problems in the World.", "source": "Jorge Luis Borges, \"The Library of Babel.\" (1941)", "source_url": null, "is_quote": true, "score": 0.6905}, {"id": 137, "entrant": "Zhiyuan", "category": "Baffling Complexities", "fragment": "The number of books in the Library, although easily notated, is unimaginable.", "annotation": "The number of books and possible combinations of the knowledge is enormous for human-being. They’re not something that could be processed in human life time span. However, with the help of LLM, this might be different.", "source": "Bloch, The Unimaginable Mathematics of Borges' Library of Babel", "source_url": null, "is_quote": false, "score": 0.6782}]}, {"question": "Which fragment compares a chess-playing computer to an ordinary household clock?", "answer": "The fragment that compares a chess-playing computer to an ordinary household clock is:\n\n[#55] Contributor: Justin Pae | Category: The Moving Goalpost\nSource: “Kasparov On Facing Deep Blue: 'I Was Part Of Something Really Unique'” by Peter Doggers, interview with Garry Kasparov (October 29, 2024)\nQuotation: Deep Blue was as intelligent as your alarm clock.\n\nThis fragment supports the idea that our definition of intelligence is changing as computers achieve tasks that were previously thought to be exclusive to humans. Kasparov's comparison of Deep Blue to an alarm clock highlights that intelligence is not solely about what machines can do, but also about what humans are willing to call intelligence.", "refused": false, "fragments": [{"id": 55, "entrant": "Justin Pae", "category": "The Moving Goalpost", "fragment": "Deep Blue was as intelligent as your alarm clock.", "annotation": "At first, I thought beating the world's best chess player would prove that a computer is intelligent. However, I found it interesting that Kasparov compared Deep Blue to an alarm clock, even though he lost to it. This made me think that our definition of intelligence keeps changing whenever computers achieve something that only humans could do before. Maybe intelligence is not just about what machines can do, but also about what humans are willing to call intelligence.", "source": "“Kasparov On Facing Deep Blue: 'I Was Part Of Something Really Unique'” by Peter Doggers, interview with Garry Kasparov (October 29, 2024)", "source_url": "https://www.chess.com/news/view/kasparov-interview-deep-blue-ibm-chess960", "is_quote": true, "score": 0.6751}, {"id": 61, "entrant": "Haochun Zhang", "category": "Imitation Game", "fragment": "“I will argue that in the literal sense the programmed computer understands what the car and the adding machine understand, namely, exactly nothing.”", "annotation": "Searle is the person who came up with the thought experiment “The Chinese Room”. What he is trying to illustrate is very similar to the reason why Turing uses the imitation game as a suggestion of the intelligence of computers: Individuals have inner and outer behaviors. The inner behaviors, like thoughts, emotions, etc., cannot be observed directly by other individuals, while the outer behaviors can be observed and sometimes reflect the inner behaviors. For example, emotion cannot be observed but can be expressed through facial expressions; thoughts cannot be read directly but can be expressed through writing and speaking. What Turing and Searle are trying to say is that when defining concepts like thinking or intelligence, we cannot define them based on inner behaviors because, in that way, the definition would not be applicable in practice. We have to measure based on outer behaviors.", "source": "“Minds, Brains, and Programs” by John Searle (1980)", "source_url": null, "is_quote": true, "score": 0.6569}, {"id": 28, "entrant": "Arvind", "category": "Following Rules", "fragment": "The human computer is supposed to be following fixed rules; he has no authority to deviate from them in any detail. We may suppose that these rules are supplied in a book, which is altered whenever he is put on to a new job.", "annotation": "Turing describes the computer as an employee that has no authority and whose rules gets swapped out whenever the boss gives him a new job. That rulebook is similar to modern-day software and maybe even a prompt engineering where we prompt a computer to complete tasks for us. Turing also hints that the rulebook is \"a convenient fiction,\" since real human computers have a memory to remember the task at hand. Therefore, Turing's definition of a digital computer is modeled on a human computer that has no memory and only follows a strict set of instructions.", "source": "\"Computing Machinery and Intelligence\" by Alan Turing (1950)", "source_url": null, "is_quote": true, "score": 0.651}, {"id": 157, "entrant": "Arvind", "category": "Following Rules", "fragment": "A modern computer doesn’t actually run it in the order in which you told it to.", "annotation": "Turing’s human computer had no authority to deviate from its rules. Sankaralingam says a modern chip deviates all the time. It runs instructions out of order and guesses which way the program will go, then throws the work away if the guess was wrong. We never notice because the final answer comes out the same as if it had followed our order. I find it interesting that even the hardware under an LLM is making predictions based on what happened before, the same way Instagram predicts what we’ll watch next.", "source": "“Can AI Invent Something New? – A Conversation with Computer Science Professor Karu Sankaralingam” by Ainehi Edoro and English 178 students (2026)", "source_url": "https://myllmlab.com/2026/10/29/can-ai-invent-something-new-a-conversation-with-computer-science-professor-karu-sankaralingam/", "is_quote": true, "score": 0.6506}, {"id": 143, "entrant": "Kenzo", "category": "Imitation Game", "fragment": "We do not wish to penalize the machine for its inability to shine in beauty competitions, nor to penalize a man for losing in a race against an aeroplane.", "annotation": "I like how Turing makes this comparison because it shows that we, humans, are different from machines. We don’t need to compare all aspects between a computer and a human but we do need to ask the questions on what differentiates humans from machines.", "source": "\"Computing Machinery and Intelligence” by Alan Turing (1950)", "source_url": null, "is_quote": true, "score": 0.6374}]}, {"question": "Do contributors think AI can come up with something genuinely new rather than recombining what exists?", "answer": "Based on the provided fragments, it appears that not all contributors share the same opinion on whether AI can come up with something genuinely new. However, a majority of them seem to suggest that AI's capabilities are limited to improving existing ideas rather than creating entirely new ones.\n\nFor example, contributor #121 suggests that there's a difference between AI and human creativity, implying that AI might not be able to come up with something completely new. Similarly, contributor #145 quotes Gerlich as saying that AI will not make the leap from candle to light bulb, highlighting the limitations of AI's creative capabilities.\n\nContributor #138 also raises a point about the discomfort that would persist even if an AI system came up with a design that beat human designs on every measure. This suggests that the authorship and understanding of AI-generated ideas might be more important than the technical capabilities of the AI itself.\n\nOn the other hand, contributor #54 expresses a sense of uncertainty and concern about the lack of understanding of how AI works, which might be seen as a limitation to AI's ability to come up with genuinely new ideas.\n\nHowever, contributor #89 suggests that AI can be used to verify its own work and follow human guidance, which could potentially allow AI to come up with new ideas. But even in this case, contributor #89 notes that the appearance of verification might actually become more dangerous than having no verification at all, especially in high-stakes situations like warfare.\n\nOverall, while some contributors seem to believe that AI can come up with something genuinely new, others express concerns about the limitations of AI's creative capabilities and the importance of understanding how AI works.", "refused": false, "fragments": [{"id": 121, "entrant": "Ahmed", "category": "The Moving Goalpost", "fragment": "There are some ideas that don’t feel like borrowing from another space.", "annotation": "This made me think about whether AI can actually come up with something completely new or if it's just combining ideas that already exist. I think there's still a difference between AI and human creativity.", "source": "Professor Karu Sankaralingam, Interview", "source_url": null, "is_quote": true, "score": 0.788}, {"id": 89, "entrant": "Praveer Tiwari", "category": "Digital Stop Sign", "fragment": "“The solution here is letting AI verify its own work and let humans be the one who tell AI what approach to follow. For example: the verification rules on instructions can include “‘verify that we have latest data points for coordinates of a place, if we don’t try to find up to day info, if you are not sure don’t target.”", "annotation": "I think this concept is fascinating because it speaks to an inherent human quality, which is our natural distrust toward others and especially things we don't fully understand. Verification is particularly interesting because it's something we've been doing for the longest time. For example, Google occasionally asks us to prove we're human by identifying stop signs or bicycles in pictures. But I think there's an important distinction here. When we verify something, we generally rely on another source or system to confirm its accuracy. In this case, we're essentially asking AI to be both the decision-maker and the one responsible for checking its own decisions. Even if the AI successfully verifies that its coordinates are accurate, that doesn't necessarily mean the decision to target those coordinates is justified. I wonder whether introducing these automated safeguards could actually make humans less cautious, since they might assume the system has already accounted for potential mistakes. Especially in warfare, where the consequences are irreversible, could the appearance of verification actually become more dangerous than having no verification at all?", "source": "Yug, Lab Notes (October 21, 2026)", "source_url": "https://docs.google.com/document/d/1VViVb9Jv2L-T-QQz7757Avz_d4wcSMAEjSdx6m7IL10/edit?tab=t.0", "is_quote": false, "score": 0.7396}, {"id": 145, "entrant": "Cengiz Ciner", "category": "Imitation Game", "fragment": "Imagine you have a candle. If you tell AI to improve it, you’ll get a candle that shines brighter and longer, costs less, and probably has the best design,” Gerlich said. “But AI will not make the leap from candle to light bulb. That is out-of-the-box thinking—a type of creative thinking that AI, which is based on pattern recognition, cannot do.", "annotation": "This quote is a great representation of AI. AI is great at making something that already exists better, just like a candle that burns longer and costs less, but it can't come up with a totally new idea like the lightbulb. We still need humans for that kind of game-changing, next level idea.", "source": "“How AI Is Reshaping Human Skills and Thinking” by Zara Abrams (2026)", "source_url": "https://www.apa.org/monitor/2026/07-08/ai-job-skills-thinking", "is_quote": true, "score": 0.736}, {"id": 138, "entrant": "Zander", "category": "Digital Stop Sign", "fragment": "If a Gen AI system came up with the design of a chip… very few companies would go build that…. My theory is that even if you came up with that full understanding, you would still have a weird sense of discomfort because you didn’t come up with it.", "annotation": "Sankaralingam says a chip designed by AI would go unbuilt, even if it beat human designs on every measure. The surprise is that the discomfort would persist even if you fully understood the design. Thus, he is saying that authorship is more important than understanding when it comes to the adaptation of a technology. Compare this to Lyu’s paper where he suggests ROI (Return on investment) is the only judge. Or the fact that the more advanced LLMs become, the less we know what is going on in the “black box.” There seems to be a contradiction here", "source": "Can AI Invent Something New? - A Conversation with Computer Science Professor Karu Sankaralingam” by Ainehi Edoro and students in English 178 (2026)", "source_url": "https://myllmlab.com/2026/10/29/can-ai-invent-something-new-a-conversation-with-computer-science-professor-karu-sankaralingam/", "is_quote": true, "score": 0.7327}, {"id": 54, "entrant": "Justin Pae", "category": "Baffling Complexities", "fragment": "As it is, developers don’t know exactly how an AI obtains the output it provides, and with CoT being limited, this issue could worsen.", "annotation": "I always thought that the people who create AI would understand how it works better than anyone else. However, this article made me realize that even developers may not fully understand how AI reaches its answers. I find it strange that we are making AI more powerful while making it harder to understand. This made me wonder if we are moving too fast without knowing what we are creating.", "source": "Why Understanding AI Is Becoming More Difficult by The LLM Lab (Zander Lowery) @ UW-Madison", "source_url": null, "is_quote": true, "score": 0.7273}]}, {"question": "What did students write about Shakespeare's sonnets?", "answer": "None of the provided fragments discuss Shakespeare's sonnets.", "refused": false, "fragments": [{"id": 14, "entrant": "Praveer Tiwari", "category": "Imitation Game", "fragment": "Writing is not just representation but also a “thinking machine” that makes us analyze and think.", "annotation": "I like this explanation because it ties into what I believe, to a large extent, makes us human, which is the emotionality and morality we bring to pragmatism. While AI may have the pragmatic rationale to place together a sequence of words to convey an idea, it lacks the feeling and depth that gives that pragmatic sequence true meaning and individuality.", "source": "Geonho Roh, Lab Notes (2026)", "source_url": null, "is_quote": true, "score": 0.6273}, {"id": 18, "entrant": "Zander", "category": "Country of Geniuses", "fragment": "This quirky device promised to generate knowledge and insight, all through the random combination of words. It was a joke — Swift’s way of poking fun at the impractical experiments of scholars in his day.", "annotation": "Gulliver’s Travels is a book written three centuries ago by Johnathan Swift who described a contraption to poke fun at the “impractical experiments of scholars in his day.” Now we see that the absurd contraption has become, in a way, reality. It is fascinating how something considered humorous and absurd could transform into the foreshadowing of the future.", "source": "\"Generative AI’s Satirical Beginnings in Gulliver’s Travels\" by Gurbans Chatwal", "source_url": "https://medium.com/algorithmic-insights-ai/generative-ais-satirical-beginnings-in-gulliver-s-travels-3be2297ca56e", "is_quote": true, "score": 0.6175}, {"id": 104, "entrant": "Nikhil", "category": "Country of Geniuses", "fragment": "The certitude that everything has been written negates us or turns us into phantoms.", "annotation": "The sentence undoes itself. If everything has been written, then this exact line was already sitting on some shelf before the narrator wrote it, and writing it should have made him a phantom. Instead it is the line everyone remembers from the story. What survives the library is not the words but the fact that a person chose to say them, at that moment, and meant them. A book on a shelf can contain any sentence, but only someone saying it makes it matter.", "source": "“The Library of Babel” by Jorge Luis Borges (1941)", "source_url": null, "is_quote": true, "score": 0.6171}, {"id": 8, "entrant": "Dr. Edoro", "category": "Imagining Language", "fragment": "I had never thought of math as writing. The calculus I do everyday is a form of writing.", "annotation": "In literature, we tend to think of everying as writing as a way to say that everything can be interpreted. But Ciner is suggesting a different reason for seeing things as writing: their spatialization as opposed to their being interpretable.", "source": "Lab Notes by Cengiz Ciner 9/23", "source_url": null, "is_quote": true, "score": 0.6128}, {"id": 64, "entrant": "Dr. Edoro", "category": "Baffling Complexities", "fragment": "\"There are twenty-five orthographic symbols: That discovery enabled mankind, three hundred years ago, to formulate a general theory of the Library and thereby satisfactorily solve the riddle that no conjecture had been able to divine the formless and chaotic nature of virtually all books.\"", "annotation": "Borges' Library is a world where we think of books in terms of orthography, which essentially means books as collections of letters. Imagine someone saying, \"how may letters and puntuations are held in the whole of memorial library?\" That would be an absurd question becuase books are not so much about letters but about more meaningful, semantically legible units like sentences, chapters, etc. I supposed I am interested in how Borge's library demonstrates math could be used to create nonsense. In spite of the fact that the library is combinatorially precise, it is a collection of nonsence. In that sense, Borges might help us understand how and why LLMs as mathematical-computational worlds work differently.", "source": "Jorge Luis Borges, \"The Library of Babel.\" (1941)", "source_url": "https://sites.evergreen.edu/politicalshakespeares/wp-content/uploads/sites/226/2015/12/Borges-The-Library-of-Babel.pdf", "is_quote": true, "score": 0.6104}]}], "contributors": ["Ahmed", "Anushka", "Arvind", "Cengiz Ciner", "Colin Powers", "Colleen Yang", "Dr. Edoro", "Geonho Roh", "Haochun Zhang", "Justin Pae", "Kenzo", "Nikhil", "Praveer Tiwari", "Reyansh Sawant", "Yug Marwaha", "Zander", "Zhiyuan"], "count": 161};
+
+const $ = id => document.getElementById(id);
+const thread = $('thread'), cardsEl = $('cards');
+let answers = [], activeIndex = -1;
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+}
+
+// Fragment numbers the model cited: "[#55]", "(#99)", "#99, #100".
+function citedIds(text) {
+  return [...new Set([...String(text).matchAll(/#(\d+)/g)].map(m => +m[1]))];
+}
+
+function renderAnswerText(text, givenIds, idx) {
+  let html = esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return html.replace(/[\[(]?#(\d+)[\])]?/g, (m, n) => {
+    const ok = givenIds.has(+n);
+    return `<button type="button" class="cite${ok ? '' : ' bad'}" data-id="${n}" data-idx="${idx}" title="${ok ? 'Show fragment #' + n : 'The model cited #' + n + ', but it was not among the fragments it read'}">#${n}</button>`;
+  });
+}
+
+function addQuestion(q, entrant) {
+  $('empty')?.remove();
+  const el = document.createElement('div');
+  el.className = 'msg-q';
+  el.innerHTML = `<span class="who">You${entrant ? ' · asking about ' + esc(entrant) : ''}</span>${esc(q)}`;
+  thread.appendChild(el);
+}
+
+function addAnswer(result) {
+  const idx = answers.push(result) - 1;
+  const given = new Set(result.fragments.map(f => f.id));
+  const cited = citedIds(result.answer);
+  const valid = cited.filter(id => given.has(id));
+  const invalid = cited.filter(id => !given.has(id));
+  const el = document.createElement('div');
+  el.className = 'msg-a';
+  el.dataset.idx = idx;
+  const stamp = valid.length
+    ? `<span class="stamp-corner">${valid.length} cited</span>`
+    : `<span class="stamp-corner warn">No citations</span>`;
+  let meta = `Read ${result.fragments.length} fragments · cited ${valid.length}`;
+  if (result.model) meta += ` · ${esc(result.model)}`;
+  if (result.recorded) meta += ' · recorded Nov 20';
+  if (!valid.length) meta += `<br><span class="flag">This answer cites nothing from the archive. Don't treat it as coming from the class's fragments.</span>`;
+  if (invalid.length) meta += `<br><span class="flag">Cites ${invalid.map(i => '#' + i).join(', ')}, which the model was not given.</span>`;
+  el.innerHTML = `${stamp}<div class="answer-body">${renderAnswerText(result.answer.trim(), given, idx)}</div><div class="answer-meta">${meta}</div>`;
+  el.addEventListener('click', e => { if (!e.target.closest('.cite')) showSources(idx); });
+  thread.appendChild(el);
+  showSources(idx);
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function showSources(idx) {
+  activeIndex = idx;
+  document.querySelectorAll('.msg-a').forEach(m => m.classList.toggle('active', +m.dataset.idx === idx));
+  const r = answers[idx];
+  const cited = new Set(citedIds(r.answer));
+  $('panelCount').textContent = `${r.fragments.length} retrieved`;
+  $('panelSub').textContent = `For: “${r.question}”`;
+  const maxScore = Math.max(...r.fragments.map(f => f.score || 0), 0.0001);
+  cardsEl.innerHTML = r.fragments.map(f => {
+    const isCited = cited.has(f.id);
+    const source = f.source
+      ? (f.source_url ? `<a href="${esc(f.source_url)}" target="_blank" rel="noopener">${esc(f.source)}</a>` : esc(f.source))
+      : '';
+    const score = typeof f.score === 'number'
+      ? `match ${f.score.toFixed(2)}<span class="score-bar"><span style="width:${Math.round(100 * f.score / maxScore)}%"></span></span>` : '';
+    return `<article class="card${isCited ? '' : ' not-cited'}" id="frag-${f.id}">
+      ${isCited ? '<span class="stamp-corner">Cited</span>' : ''}
+      <div class="card-meta"><span class="id">#${f.id}</span><span class="entrant">${esc(f.entrant)}</span><span>${esc(f.category)}</span></div>
+      <p class="card-fragment${f.is_quote ? ' is-quote' : ''}">${esc(f.fragment)}</p>
+      ${f.annotation ? `<p class="card-annotation">${esc(f.annotation)}</p>` : ''}
+      <div class="card-foot"><span>${source}</span><span>${score}</span></div>
+    </article>`;
+  }).join('');
+}
+
+thread.addEventListener('click', e => {
+  const c = e.target.closest('.cite');
+  if (!c || c.classList.contains('bad')) return;
+  if (+c.dataset.idx !== activeIndex) showSources(+c.dataset.idx);
+  const card = $('frag-' + c.dataset.id);
+  if (!card) return;
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  card.classList.add('flash');
+  setTimeout(() => card.classList.remove('flash'), 1400);
+});
+
+async function ask(question, entrant) {
+  addQuestion(question, entrant);
+  const wait = document.createElement('div');
+  wait.className = 'thinking';
+  wait.textContent = API_URL ? 'Searching the archive and writing an answer (this can take 15–30 seconds)' : 'Looking up the recorded answer';
+  thread.appendChild(wait);
+  $('askBtn').disabled = true;
+  try {
+    let result;
+    if (API_URL) {
+      const res = await fetch(API_URL + '/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, entrant: entrant || null }),
+      });
+      if (!res.ok) throw new Error('Server answered ' + res.status);
+      result = await res.json();
+    } else {
+      await new Promise(r => setTimeout(r, 700));
+      const ex = DEMO.examples.find(e => e.question.toLowerCase() === question.trim().toLowerCase());
+      if (!ex) {
+        wait.remove();
+        const note = document.createElement('div');
+        note.className = 'empty';
+        note.textContent = 'In preview mode only the example questions have recorded answers. Once the server is connected, any question works.';
+        thread.appendChild(note);
+        return;
+      }
+      result = { ...ex, model: 'llama3.2:3b', recorded: true };
+    }
+    result.question = question;
+    wait.remove();
+    addAnswer(result);
+  } catch (err) {
+    wait.remove();
+    const note = document.createElement('div');
+    note.className = 'empty';
+    note.textContent = "Couldn't reach the chatbot server (" + err.message + '). Try again in a minute; it may be waking up.';
+    thread.appendChild(note);
+  } finally {
+    $('askBtn').disabled = false;
+  }
+}
+
+$('askForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('question').value.trim();
+  if (!q) return;
+  $('question').value = '';
+  ask(q, $('entrant').value);
+});
+$('question').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('askForm').requestSubmit(); }
+});
+
+// Setup
+if (DEMO) {
+  $('fragCount').textContent = DEMO.count;
+  DEMO.contributors.forEach(n => $('entrant').insertAdjacentHTML('beforeend', `<option>${esc(n)}</option>`));
+  DEMO.examples.forEach(ex => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = ex.question;
+    b.addEventListener('click', () => ask(ex.question, ''));
+    $('examples').appendChild(b);
+  });
+}
+if (!API_URL) $('demoNotice').hidden = false;
+</script>
+</body>
+</html>

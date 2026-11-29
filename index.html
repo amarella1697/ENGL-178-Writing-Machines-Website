@@ -19,6 +19,7 @@
   }
 
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
 
   body {
     margin: 0;
@@ -126,33 +127,51 @@
     gap: 8px;
   }
   .search-wrap input, .search-wrap select {
-    padding: 9px 12px;
+    height: 36px;
+    padding: 0 12px;
     font-family: 'Courier New', monospace;
     font-size: 13px;
+    line-height: 1.2;
     border: 1px solid var(--ink);
     border-radius: 2px;
     background: var(--paper-raised);
     color: var(--ink);
   }
   .search-wrap input { flex: 2 1 220px; }
-  .search-wrap select { flex: 1 1 160px; cursor: pointer; }
+  .search-wrap select {
+    flex: 1 1 160px;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%231A1A2E' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
   .search-wrap input:focus, .search-wrap select:focus { outline: none; border-color: var(--stamp); }
   .search-wrap input:disabled, .search-wrap select:disabled { opacity: 0.45; cursor: not-allowed; }
 
   button, a.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     font-family: 'Courier New', Courier, monospace;
     font-size: 12px;
+    line-height: 1;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     background: var(--paper-raised);
     border: 1px solid var(--ink);
     color: var(--ink);
-    padding: 9px 14px;
+    padding: 10px 14px 9px;
     cursor: pointer;
     border-radius: 2px;
+    text-decoration: none;
     transition: background 0.15s, color 0.15s;
   }
-  a.button { display: inline-block; text-decoration: none; }
+  .toolbar-group button, .toolbar-group a.button { min-height: 36px; }
+  .btn-icon { width: 1em; height: 1em; flex-shrink: 0; display: block; transform: translateY(-0.5px); }
   button:hover, a.button:hover { background: var(--ink); color: var(--paper); }
   a.button:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
   .footer-export { margin-top: 14px; }
@@ -288,6 +307,7 @@
   .card-meta .source-link { color: var(--sage); text-decoration: underline; text-decoration-style: dotted; }
   .card-meta .source-link:hover { color: var(--stamp); }
   .card-meta .entrant {
+    display: inline; line-height: inherit;
     color: var(--stamp); font-weight: bold; cursor: pointer;
     background: none; border: none; padding: 0; font: inherit; font-weight: bold;
     letter-spacing: 0; text-transform: none;
@@ -403,6 +423,8 @@
   .move-controls .pos { font-family: 'Courier New', monospace; font-size: 11px; color: var(--ink-soft); margin-right: 4px; }
 
   .teacher-link {
+    display: inline;
+    line-height: inherit;
     background: none;
     border: none;
     padding: 0;
@@ -501,6 +523,15 @@
     resize: vertical;
   }
   .field textarea { min-height: 70px; font-family: -apple-system, sans-serif; }
+  .field select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%231A1A2E' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    cursor: pointer;
+  }
   .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--stamp); }
 
   .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); }
@@ -547,9 +578,10 @@
     <select id="entrantFilter" aria-label="Show entries by one contributor"></select>
   </div>
   <div class="toolbar-group">
-    <button class="primary" id="btnNewEntry">+ New Entry</button>
+    <button class="primary" id="btnNewEntry"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>New Entry</button>
     <button id="btnArrange" hidden>Arrange Entries</button>
-    <a class="button" href="constellations.html">✦ View Constellations</a>
+    <a class="button" href="constellations.html"><svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.7 5.3L15 8l-5.3 1.7L8 15l-1.7-5.3L1 8l5.3-1.7z"/></svg>View Constellations</a>
+    <a class="button" href="chatbot.html">Ask the Archive<svg class="btn-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
   </div>
 </div>
 
